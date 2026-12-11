@@ -1,0 +1,25 @@
+name: Phase 01B EEG inference
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - phase01b.py
+      - .github/workflows/phase01b.yml
+permissions:
+  contents: read
+jobs:
+  eeg:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install universal-brain mne
+      - run: python phase01b.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phase01b-results
+          path: phase01b-results.json
