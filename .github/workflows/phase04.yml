@@ -1,0 +1,29 @@
+name: Phase 04 layerwise spectral analysis
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - phase04.py
+      - .github/workflows/phase04.yml
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        size: [xtiny, tiny, small, base]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install universal-brain==0.1.1 mne
+      - run: python phase04.py --size ${{ matrix.size }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phase04-${{ matrix.size }}
+          path: phase04-${{ matrix.size }}.json
