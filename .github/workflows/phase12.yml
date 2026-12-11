@@ -1,0 +1,26 @@
+name: Phase 12 optimized SRN
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - phase12.py
+      - .github/workflows/phase12.yml
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        seed: [42, 43, 44]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: python phase12.py --seed ${{ matrix.seed }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phase12-${{ matrix.seed }}
+          path: |
+            phase12-*.json
+            phase12-*.pt
