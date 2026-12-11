@@ -1,0 +1,24 @@
+name: Phase 09 SRN training
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - phase09.py
+      - .github/workflows/phase09.yml
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        seed: [42, 43, 44]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: python phase09.py --seed ${{ matrix.seed }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phase09-${{ matrix.seed }}
+          path: phase09-*.json
