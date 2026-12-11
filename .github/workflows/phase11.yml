@@ -1,0 +1,23 @@
+name: Phase 11 language model training
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - phase11.py
+      - .github/workflows/phase11.yml
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: python phase11.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phase11
+          path: |
+            phase11.json
+            phase11-*.pt
