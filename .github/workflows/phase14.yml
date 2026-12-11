@@ -1,0 +1,26 @@
+name: Phase 14 adaptive memory retrieval
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - phase14.py
+      - .github/workflows/phase14.yml
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        seed: [42, 43, 44]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: python phase14.py --seed ${{ matrix.seed }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phase14-${{ matrix.seed }}
+          path: |
+            phase14-*.json
+            phase14-*.pt
