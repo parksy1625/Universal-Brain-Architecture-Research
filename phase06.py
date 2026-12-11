@@ -7,7 +7,7 @@ p.add_argument("--size",required=True)
 a=p.parse_args()
 torch.set_num_threads(2)
 path=mne.datasets.sample.data_path()/"MEG"/"sample"/"sample_audvis_raw.fif"
-raw=mne.io.read_raw_fif(path,preload=False,verbose=False).pick("eeg").crop(tmin=0,tmax=16).load_data()
+raw=mne.io.read_raw_fif(path,preload=False,verbose=False).pick("eeg").crop(tmin=0,tmax=64).load_data()
 model=load_encoder(a.size,device="eeg").eval()
 processor=load_processor(a.size,device="eeg")
 captures={}
@@ -28,15 +28,16 @@ def run(data):
         copy._data[:]=data
         copy.save(f,overwrite=True,verbose=False)
         with torch.inference_mode():
-            out=model(**processor(f,starts=[0,8],duration=8)).float()
+            out=model(**processor(f,starts=[24,32],duration=8)).float()
     assert torch.isfinite(out).all()
     return dict(captures,output=out)
 x=raw.get_data()
+assert x.shape[1]/raw.info["sfreq"] > 33
 base=run(x)
 assert any("input_proj" in k for k in base),list(base)
 fs=raw.info["sfreq"]
 results={}
-for label,channels,start in [("single_channel_early",[0],2),("single_channel_late",[0],6),("all_channels_early",list(range(len(x))),2)]:
+for label,channels,start in [("single_channel_early",[0],26),("single_channel_late",[0],30),("all_channels_early",list(range(len(x))),26)]:
     y=x.copy()
     lo,hi=int(start*fs),int((start+0.5)*fs)
     y[channels,lo:hi]=0
