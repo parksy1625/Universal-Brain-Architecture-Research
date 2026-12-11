@@ -1,0 +1,25 @@
+name: Phase 01 CPU validation
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - phase01.py
+      - .github/workflows/phase01.yml
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install universal-brain huggingface_hub safetensors
+      - run: python phase01.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phase01-results
+          path: phase01-results.json
